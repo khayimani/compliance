@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: ${DB_USER:-admin}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-securepassword}
+      POSTGRES_DB: ${DB_NAME:-compliance_core}
+    restart: always
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER:-admin} -d ${DB_NAME:-compliance_core}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  dashboard:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Connection to Postgres service 'db'
+      DATABASE_URL: postgresql://${DB_USER:-admin}:${DB_PASSWORD:-securepassword}@db:5432/${DB_NAME:-compliance_core}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      WHISPER_DEVICE: "cpu" # Default to CPU for web container, use specific worker for heavy lifting in real prod
+      VLLM_BASE_URL: "http://vllm:8000/v1"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./data/uploads:/app/data/uploads
+      - ./dashboard/frontend/static/uploads:/app/dashboard/frontend/static/uploads
+    restart: always
+
+  vllm:
+    image: vllm/vllm-openai:latest
+    # runtime: nvidia # Uncomment if running on NVIDIA GPU machine
+    ports:
+      - "8080:8000"
+    environment:
+      - MODEL=mistralai/Mistral-7B-Instruct-v0.2
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [ gpu ]
+    command: --model mistralai/Mistral-7B-Instruct-v0.2 --quantization awq --dtype half
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+    restart: unless-stopped
+    # Only start if GPU is available, or use a CPU-compatible image for testing
+    profiles: [ "gpu" ]
+
+volumes:
+  postgres_data:

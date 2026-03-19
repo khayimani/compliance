@@ -4,8 +4,10 @@ import shutil
 import logging
 import json
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 
 from .analyzer import RiskAnalyzer
+from .db import create_db_and_tables, get_session, Case, RiskFlag
 
 # Configure logging
 logging.basicConfig(level=logging.INFO,
@@ -13,10 +15,15 @@ logging.basicConfig(level=logging.INFO,
                     datefmt='%Y-%m-%d %H:%M:%S')
 logger = logging.getLogger("Orchestrator")
 
-PROCESSING_DIR = "../data/processing"
-PROCESSED_DIR = "../data/processed"
-ERROR_DIR = "../data/error"
-RESULTS_DIR = "../data/results"
+# Get project root directory
+import sys
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR = os.path.join(PROJECT_ROOT, "data")
+
+PROCESSING_DIR = os.path.join(DATA_DIR, "processing")
+PROCESSED_DIR = os.path.join(DATA_DIR, "processed")
+ERROR_DIR = os.path.join(DATA_DIR, "error")
+RESULTS_DIR = os.path.join(DATA_DIR, "results")
 
 class Orchestrator:
     def __init__(self):
@@ -25,6 +32,9 @@ class Orchestrator:
         
         # Initialize engines
         self.analyzer = RiskAnalyzer()
+        
+        # Initialize DB
+        create_db_and_tables()
 
     def start(self):
         logger.info("Orchestrator started. Watching for files in processing queue...")
@@ -53,16 +63,40 @@ class Orchestrator:
             # 1. Analyze
             result = self.analyzer.process_file(filepath)
             
-            # 2. Save Results
-            os.makedirs(RESULTS_DIR, exist_ok=True)
-            result_file = os.path.join(RESULTS_DIR, os.path.basename(filepath) + ".json")
-            with open(result_file, 'w') as f:
-                f.write(result.model_dump_json(indent=2))
-            
-            # 3. Move to Processed
-            filename = os.path.basename(filepath)
-            shutil.move(filepath, os.path.join(PROCESSED_DIR, filename))
-            logger.info(f"Successfully processed {filename}. Results saved to {result_file}")
+            # 2. Save Results (Database)
+            with get_session() as session:
+                # Create Case
+                case = Case(
+                    filename=filepath,
+                    processed_at=datetime.utcnow(),
+                    engine_version=result.metadata.get("engine_version", "unknown"),
+                    duration=0.0, # TODO: Get from transcript
+                    language="en"
+                )
+                session.add(case)
+                session.commit()
+                session.refresh(case)
+                
+                # Create Flags
+                for flag_data in result.flags:
+                    flag = RiskFlag(
+                        category=flag_data.category,
+                        confidence=flag_data.confidence,
+                        transcript_excerpt=flag_data.transcript_excerpt,
+                        timestamp_start=flag_data.timestamp_start,
+                        timestamp_end=flag_data.timestamp_end,
+                        regulation_reference=flag_data.regulation_reference,
+                        explanation=flag_data.explanation,
+                        source=flag_data.source,
+                        case_id=case.id
+                    )
+                    session.add(flag)
+                session.commit()
+                
+                # Get case ID before session closes
+                case_id = case.id
+                
+            logger.info(f"Successfully processed {filepath}. Results saved to DB (Case ID: {case_id})")
             
         except Exception as e:
             logger.error(f"Failed to process {filepath}: {e}", exc_info=True)

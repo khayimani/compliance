@@ -1,0 +1,191 @@
+/* Vanilla CSS — no Tailwind build step. Utility classes are defined below. */
+
+/* Root color tokens */
+:root {
+  --bg: #ffffff;
+  --fg: #0b0b0b;
+  --muted: #6b7280;
+  --primary: #c62828;
+  /* CySEC Red/Compliance color */
+  --primary-fg: #ffffff;
+}
+
+/* Basic resets */
+html,
+body,
+#__next {
+  height: 100%
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* subtle grid like in design */
+.bg-grid {
+  background-image: linear-gradient(#f3f4f6 1px, transparent 1px), linear-gradient(90deg, #f3f4f6 1px, transparent 1px);
+  background-size: 48px 48px, 48px 48px;
+}
+
+/* button primary */
+.button-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--fg);
+  color: white;
+  border-radius: 9999px;
+  padding: 0.75rem 1.25rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  transition: opacity 0.2s;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.button-primary:hover {
+  opacity: 0.95;
+}
+
+/* small card */
+.card {
+  background-color: white;
+  border: 1px solid #f3f4f6;
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+/* Animated logo reveal */
+.logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.logo-square {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 2px solid #111827;
+  background: white;
+  font-weight: bold;
+}
+
+.logo-text {
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fg);
+  display: inline-block;
+  overflow: hidden;
+}
+
+/* inner element scales from 0 to 1 to create reveal effect */
+.logo-text .reveal-inner {
+  display: inline-block;
+  transform-origin: left;
+  transform: scaleX(0);
+  animation: revealText 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation-delay: 0.35s;
+}
+
+@keyframes revealText {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* smaller muted text utility */
+.text-muted {
+  color: var(--muted);
+}
+
+/* Utility classes to mock Tailwind since we don't have build step */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.flex {
+  display: flex;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.mt-4 {
+  margin-top: 1rem;
+}
+
+.mb-4 {
+  margin-bottom: 1rem;
+}
+
+.gap-4 {
+  gap: 1rem;
+}
+
+.w-full {
+  width: 100%;
+}
+
+/* Table styles */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  text-align: left;
+  padding: 12px;
+  border-bottom: 2px solid #f3f4f6;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+td {
+  padding: 16px 12px;
+  border-bottom: 1px solid #f3f4f6;
+  color: var(--fg);
+}
+
+tr:hover td {
+  background-color: #f9fafb;
+}
+
+/* Status Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge-danger {
+  background-color: #fef2f2;
+  color: #b91c1c;
+}
+
+.badge-success {
+  background-color: #ecfdf5;
+  color: #047857;
+}

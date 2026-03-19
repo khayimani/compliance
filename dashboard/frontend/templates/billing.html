@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing & Subscription - CySEC Compliance</title>
+    <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --bg-light: #f7fafc;
+            --text-dark: #2d3748;
+            --text-gray: #718096;
+            --success: #38a169;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            margin: 0;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: white;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 40px;
+        }
+
+        /* Sidebar styles */
+        .logo {
+            padding: 24px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--secondary);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-menu {
+            padding: 24px 0;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 24px;
+            color: var(--text-gray);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            color: var(--primary);
+            background: #ebf8ff;
+            border-right: 3px solid var(--primary);
+        }
+
+        .nav-icon {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .user-profile {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Billing Content */
+        .billing-header {
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .usage-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 40px;
+        }
+
+        .progress-bar-bg {
+            background: #edf2f7;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .plan-card {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 2px solid transparent;
+            transition: transform 0.2s;
+            position: relative;
+        }
+
+        .plan-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .plan-card.active {
+            border-color: var(--primary);
+            background: #ebf8ff;
+        }
+
+        .plan-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .plan-price {
+            font-size: 42px;
+            font-weight: 800;
+            margin: 20px 0;
+            color: var(--text-dark);
+        }
+
+        .plan-period {
+            font-size: 16px;
+            color: var(--text-gray);
+            font-weight: 500;
+        }
+
+        .features-list {
+            list-style: none;
+            padding: 0;
+            margin: 30px 0;
+        }
+
+        .feature-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #edf2f7;
+            color: var(--text-gray);
+        }
+
+        .feature-item:last-child {
+            border-bottom: none;
+        }
+
+        .btn-plan {
+            width: 100%;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-size: 16px;
+        }
+
+        .btn-current {
+            background: #cbd5e0;
+            color: white;
+            cursor: default;
+        }
+
+        .btn-upgrade {
+            background: var(--primary);
+            color: white;
+            transition: 0.2s;
+        }
+
+        .btn-upgrade:hover {
+            opacity: 0.9;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-portal {
+            background: transparent;
+            border: 1px solid var(--text-gray);
+            color: var(--text-gray);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-portal:hover {
+            border-color: var(--text-dark);
+            color: var(--text-dark);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="logo"><span>🔒 ComplianceCore</span></div>
+            <div style="padding: 0 24px; margin-top: 10px;">
+                <span
+                    style="font-size: 11px; background: #ebf4ff; color: var(--primary); padding: 2px 8px; border-radius: 12px; text-transform: uppercase; font-weight: 600;">{{
+                    organization.name }}</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="/dashboard" class="nav-item">
+                    <span class="nav-icon">📊</span> Dashboard
+                </a>
+                <a href="/upload" class="nav-item">
+                    <span class="nav-icon">⬆️</span> Upload
+                </a>
+                <a href="/settings/billing" class="nav-item active">
+                    <span class="nav-icon">💳</span> Billing
+                </a>
+            </nav>
+            <div class="user-profile">
+                <div class="avatar">{{ user.full_name[0] | upper }}</div>
+                <div>{{ user.full_name }}</div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="billing-header">
+                <div>
+                    <h1>Subscription & Usage</h1>
+                    <p style="color: var(--text-gray);">Manage your plan capabilities</p>
+                </div>
+                {% if organization.stripe_customer_id %}
+                <button class="btn-portal" onclick="openPortal()">Manage in Stripe</button>
+                {% endif %}
+            </div>
+
+            <!-- Usage Stats -->
+            <div class="usage-card">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="font-weight: 600; color: var(--text-dark);">Monthly Call Volume</span>
+                    <span style="font-weight: 600; color: var(--primary);">{{ usage.calls }} / {{ usage.limit }}
+                        calls</span>
+                </div>
+                <div class="progress-bar-bg">
+                    {% set percent = (usage.calls / usage.limit * 100) if usage.limit > 0 else 100 %}
+                    <div class="progress-bar-fill" id="usageBar" data-percent="{{ percent }}"></div>
+                </div>
+                <script>
+                    (function () {
+                        var bar = document.getElementById('usageBar');
+                        var pct = Math.min(parseFloat(bar.dataset.percent) || 0, 100);
+                        bar.style.width = pct + '%';
+                    })();
+                </script>
+                <p style="margin: 0; font-size: 14px; color: var(--text-gray);">
+                    Resets on the 1st of each month.
+                    {% if percent >= 80 %}
+                    <span style="color: #e53e3e; font-weight: 600;">Runing low on quota! Upgrade recommended.</span>
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Plans -->
+            <div class="pricing-grid">
+                {% for tier, plan in plans.items() %}
+                <div class="plan-card {% if organization.subscription_tier == tier %}active{% endif %}">
+                    <div class="plan-name">{{ plan.name }}</div>
+                    <div class="plan-price">
+                        €{{ plan.amount }}
+                        <span class="plan-period">/mo</span>
+                    </div>
+
+                    <ul class="features-list">
+                        <li class="feature-item">✓ {{ plan.limits.calls }} analyzed calls</li>
+                        <li class="feature-item">✓ 24/7 Support</li>
+                        {% if tier == 'enterprise' %}
+                        <li class="feature-item">✓ Custom Branding</li>
+                        <li class="feature-item">✓ Dedicated Server</li>
+                        {% endif %}
+                    </ul>
+
+                    {% if organization.subscription_tier == tier %}
+                    <button class="btn-plan btn-current" disabled>Current Plan</button>
+                    {% else %}
+                    <button class="btn-plan btn-upgrade" onclick="upgradePlan('{{ tier }}')">
+                        {% if tier == 'enterprise' %}Contact Sales{% else %}Upgrade{% endif %}
+                    </button>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </main>
+    </div>
+
+    <script>
+        async function upgradePlan(tier) {
+            if (tier === 'enterprise') {
+                alert('Contact sales@compliance.com for Enterprise setup.');
+                return;
+            }
+
+            const btn = event.target;
+            btn.textContent = "Loading...";
+            btn.disabled = true;
+
+            try {
+                const response = await fetch(`/api/billing/upgrade?tier=${tier}`, { method: 'POST' });
+                const data = await response.json();
+
+                if (data.url) {
+                    window.location.href = data.url;
+                } else {
+                    alert("Failed to initiate checkout");
+                    btn.textContent = "Upgrade";
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Error connecting to billing service");
+            }
+        }
+
+        async function openPortal() {
+            try {
+                const response = await fetch('/api/billing/portal', { method: 'POST' });
+                const data = await response.json();
+                if (data.url) window.location.href = data.url;
+            } catch (e) {
+                alert("Portal unavailable");
+            }
+        }
+    </script>
+</body>
+
+</html>

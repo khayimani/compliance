@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+.git/
+.env
+.DS_Store
+# Exclude local data so it's not baked into the image
+data/uploads/*
+dashboard/frontend/static/uploads/logos/*
+compliance.db

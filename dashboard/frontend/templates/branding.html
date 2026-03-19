@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Branding Settings - {{ branding.company_name }}</title>
+    <style>
+        :root {
+            --primary: {
+                    {
+                    branding.primary_color
+                }
+            }
+
+            ;
+            --secondary: #764ba2;
+            --bg-light: #f7fafc;
+            --text-dark: #2d3748;
+            --text-gray: #718096;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            margin: 0;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: white;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 40px;
+        }
+
+        /* Sidebar styles */
+        .logo {
+            padding: 24px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--secondary);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo img {
+            max-height: 32px;
+            max-width: 150px;
+        }
+
+        .nav-menu {
+            padding: 24px 0;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 24px;
+            color: var(--text-gray);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            color: var(--primary);
+            background: #ebf8ff;
+            border-right: 3px solid var(--primary);
+        }
+
+        .nav-icon {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .user-profile {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Settings Form */
+        .settings-container {
+            max-width: 800px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 40px;
+        }
+
+        h1 {
+            margin-top: 0;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .color-picker-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        input[type="color"] {
+            width: 50px;
+            height: 50px;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            background: none;
+        }
+
+        .btn-save {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-save:hover {
+            opacity: 0.9;
+        }
+
+        /* Preview */
+        .preview-box {
+            margin-top: 40px;
+            border-top: 1px solid var(--border);
+            padding-top: 30px;
+        }
+
+        .preview-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text-gray);
+        }
+
+        .preview-card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            background: white;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .preview-btn {
+            background: var(--primary);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            border: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="logo">
+                {% if branding.logo_url %}
+                <img src="{{ branding.logo_url }}" alt="Company Logo">
+                {% else %}
+                <span>{{ branding.company_name }}</span>
+                {% endif %}
+            </div>
+
+            <nav class="nav-menu">
+                <a href="/dashboard" class="nav-item">
+                    <span class="nav-icon">📊</span> Dashboard
+                </a>
+                <a href="/upload" class="nav-item">
+                    <span class="nav-icon">⬆️</span> Upload
+                </a>
+                <a href="/settings/billing" class="nav-item">
+                    <span class="nav-icon">💳</span> Billing
+                </a>
+                <a href="#" class="nav-item active">
+                    <span class="nav-icon">🎨</span> Branding
+                </a>
+            </nav>
+            <div class="user-profile">
+                <div class="avatar">{{ user.full_name[0] | upper }}</div>
+                <div>{{ user.full_name }}</div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="settings-container">
+                <h1>White-Label Branding</h1>
+                <p style="color: var(--text-gray); margin-bottom: 30px;">Customize your organization's dashboard
+                    appearance.</p>
+
+                <form action="/api/settings/branding" method="POST" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label class="form-label">Company Name</label>
+                        <input type="text" class="form-control" name="company_name" value="{{ branding.company_name }}"
+                            required oninput="updatePreview(this.value, 'name')">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Primary Color</label>
+                        <div class="color-picker-wrapper">
+                            <input type="color" name="primary_color" value="{{ branding.primary_color }}"
+                                oninput="updateColor(this.value)">
+                            <span id="colorValue">{{ branding.primary_color }}</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Company Logo</label>
+                        {% if branding.logo_url %}
+                        <div style="margin-bottom: 10px;">
+                            <img src="{{ branding.logo_url }}"
+                                style="height: 50px; border: 1px solid var(--border); padding: 5px; border-radius: 4px;">
+                        </div>
+                        {% endif %}
+                        <input type="file" name="logo" accept="image/*">
+                        <p style="font-size: 13px; color: var(--text-gray);">Recommended: PNG or SVG, max height 50px.
+                        </p>
+                    </div>
+
+                    <button type="submit" class="btn-save">Save Changes</button>
+                    <a href="/dashboard"
+                        style="margin-left: 20px; color: var(--text-gray); text-decoration: none;">Cancel</a>
+                </form>
+
+                <div class="preview-box">
+                    <div class="preview-title">Live Preview</div>
+                    <div class="preview-card">
+                        <div style="font-weight: 700; font-size: 20px; color: var(--secondary);" id="previewName">
+                            {% if branding.logo_url %}
+                            <img src="{{ branding.logo_url }}" height="30">
+                            {% else %}
+                            {{ branding.company_name }}
+                            {% endif %}
+                        </div>
+                        <button class="preview-btn" id="previewBtn">Primary Action</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function updateColor(color) {
+            document.documentElement.style.setProperty('--primary', color);
+            document.getElementById('colorValue').textContent = color;
+        }
+
+        function updatePreview(val, type) {
+            if (type === 'name') {
+                const el = document.getElementById('previewName');
+                // Only update text if no image is present, or update alt text? 
+                // For simplicity, just update text content if it's text.
+                if (!el.querySelector('img')) {
+                    el.textContent = val;
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

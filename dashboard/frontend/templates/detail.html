@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case Details - CySEC Compliance</title>
+    <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --bg-light: #f7fafc;
+            --text-dark: #2d3748;
+            --text-gray: #718096;
+            --danger: #e53e3e;
+            --warning: #d69e2e;
+            --success: #38a169;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 30px;
+        }
+
+        /* Sidebar styles (copied for consistency) */
+        .logo {
+            padding: 24px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--secondary);
+            border-bottom: 1px solid #edf2f7;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-menu {
+            padding: 24px 0;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 24px;
+            color: var(--text-gray);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            color: var(--primary);
+            background: #ebf8ff;
+            border-right: 3px solid var(--primary);
+        }
+
+        .nav-icon {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .user-profile {
+            padding: 20px;
+            border-top: 1px solid #edf2f7;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-info {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: var(--text-gray);
+        }
+
+        /* Detail Page Specifics */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+        }
+
+        .back-link {
+            color: var(--text-gray);
+            text-decoration: none;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+        }
+
+        .page-title h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .meta-info {
+            display: flex;
+            gap: 20px;
+            color: var(--text-gray);
+            font-size: 14px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        /* Audio Player Card */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+            border: 1px solid #edf2f7;
+            margin-bottom: 30px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        audio {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        /* Violations List */
+        .violation-card {
+            background: white;
+            border-left: 4px solid var(--danger);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        }
+
+        .violation-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .violation-title {
+            font-weight: 700;
+            color: var(--danger);
+            font-size: 16px;
+        }
+
+        .confidence-badge {
+            font-size: 12px;
+            background: #fff5f5;
+            color: var(--danger);
+            padding: 2px 8px;
+            border-radius: 12px;
+            border: 1px solid #feb2b2;
+        }
+
+        .timestamp-badge {
+            font-family: monospace;
+            background: #edf2f7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: var(--text-gray);
+            margin-right: 8px;
+        }
+
+        .transcript-box {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 6px;
+            font-style: italic;
+            color: #4a5568;
+            margin-bottom: 12px;
+            border: 1px solid #e2e8f0;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .regulation-ref {
+            font-size: 12px;
+            color: var(--text-gray);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .explanation {
+            font-size: 13px;
+            color: var(--text-dark);
+            margin-top: 8px;
+        }
+
+        /* Summary Sidebar */
+        .summary-list {
+            list-style: none;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #edf2f7;
+            font-size: 14px;
+        }
+
+        .summary-label {
+            color: var(--text-gray);
+        }
+
+        .summary-val {
+            font-weight: 600;
+        }
+
+        .risk-meter {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .risk-score {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--danger);
+        }
+
+        .risk-desc {
+            font-size: 13px;
+            color: var(--text-gray);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <span>🔒 ComplianceCore</span>
+            </div>
+
+            <div style="padding: 0 24px; margin-top: 10px;">
+                <span
+                    style="font-size: 11px; background: #ebf4ff; color: var(--primary); padding: 2px 8px; border-radius: 12px; text-transform: uppercase; font-weight: 600;">Organization
+                    View</span>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="/dashboard" class="nav-item">
+                    <span class="nav-icon">📊</span> Dashboard
+                </a>
+                <a href="#" class="nav-item active">
+                    <span class="nav-icon">📁</span> Case Details
+                </a>
+            </nav>
+
+            <div class="user-profile">
+                <div class="avatar">{{ user.full_name[0] | upper }}</div>
+                <div class="user-info">
+                    <div class="user-name">{{ user.full_name }}</div>
+                </div>
+                <a href="/logout" title="Logout">➜</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="header">
+                <div>
+                    <a href="/dashboard" class="back-link">← Back to Dashboard</a>
+                    <div class="page-title">
+                        <h1>Case #{{ case.id }}</h1>
+                    </div>
+                    <div class="meta-info">
+                        <span class="meta-item">📅 {{ case.metadata.processed_at }}</span>
+                        <span class="meta-item">🎵 {{ case.metadata.file }}</span>
+                    </div>
+                </div>
+                <div>
+                    <a href="/api/cases/{{ case.id }}/pdf" class="btn-primary" target="_blank">
+                        <span>📄</span> Export PDF Report
+                    </a>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <!-- Left Column: Audio & Violations -->
+                <div class="main-column">
+                    <div class="card">
+                        <div class="card-title">Audio Recording</div>
+                        <audio controls>
+                            <source src="/api/audio/{{ case.id }}" type="audio/mpeg">
+                            Your browser does not support the audio element.
+                        </audio>
+                    </div>
+
+                    <h3 style="margin-bottom: 16px; font-size: 18px;">Detected Risk Flags ({{ case.flags|length }})</h3>
+
+                    {% for flag in case.flags %}
+                    <div class="violation-card">
+                        <div class="violation-header">
+                            <span class="violation-title">{{ flag.category }}</span>
+                            <span class="confidence-badge">{{ (flag.confidence * 100)|round|int }}% Confidence</span>
+                        </div>
+
+                        <div class="transcript-box">
+                            <span class="timestamp-badge">{{ flag.timestamp_start|round|int }}s - {{
+                                flag.timestamp_end|round|int }}s</span>
+                            "{{ flag.transcript_excerpt }}"
+                        </div>
+
+                        <div class="explanation">
+                            <strong>Why:</strong> {{ flag.explanation }}
+                        </div>
+
+                        <div class="regulation-ref" style="margin-top: 8px;">
+                            <span>⚖️</span> {{ flag.regulation_reference }}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="card" style="text-align: center; color: var(--success); padding: 40px;">
+                        <span style="font-size: 32px;">✅</span>
+                        <p style="margin-top: 10px; font-weight: 500;">No compliance violations detected.</p>
+                        <p style="font-size: 0.875rem; color: var(--text-gray);">This call meets all monitored
+                            regulatory standards.
+                        </p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Right Column: Summary & Metadata -->
+                <div class="side-column">
+                    <div class="card">
+                        <div class="card-title">Analysis Summary</div>
+
+                        <div class="risk-meter">
+                            {% if case.flags|length > 0 %}
+                            <div class="risk-score">HIGH</div>
+                            <div class="risk-desc">Risk Level</div>
+                            {% else %}
+                            <div class="risk-score" style="color: var(--success)">LOW</div>
+                            <div class="risk-desc">Risk Level</div>
+                            {% endif %}
+                        </div>
+
+                        <ul class="summary-list">
+                            <li class="summary-item">
+                                <span class="summary-label">Engine Version</span>
+                                <span class="summary-val">{{ case.metadata.engine_version }}</span>
+                            </li>
+                            <li class="summary-item">
+                                <span class="summary-label">Violations</span>
+                                <span class="summary-val text-danger">{{ case.flags|length }}</span>
+                            </li>
+                            <li class="summary-item">
+                                <span class="summary-label">Status</span>
+                                <span class="summary-val">Processed</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Compliance Rules</div>
+                        <p style="font-size: 13px; color: var(--text-gray); line-height: 1.5;">
+                            Checked against MiFID II Article 24, CySEC Circular C168, and ESMA Guidelines on marketing
+                            communications.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

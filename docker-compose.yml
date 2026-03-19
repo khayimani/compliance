@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: compliance-core
+    ports:
+      - "8000:8000"
+    volumes:
+      # Persist SQLite database
+      - ./compliance.db:/app/compliance.db
+      # Persist uploads (audio and logos)
+      - ./data/uploads:/app/data/uploads
+      - ./dashboard/frontend/static/uploads:/app/dashboard/frontend/static/uploads
+    env_file:
+      - .env
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

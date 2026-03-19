@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk Inbox - CySEC Compliance</title>
+    <link rel="stylesheet" href="/static/global.css">
+</head>
+
+<body class="bg-grid">
+    <div class="container">
+        <header class="flex justify-between items-center mb-4" style="margin-bottom: 2rem;">
+            <div class="logo-wrap">
+                <div class="logo-square">Cy</div>
+                <div class="logo-text">
+                    <span class="reveal-inner">Compliance Core</span>
+                </div>
+            </div>
+            <div>
+                <span class="text-muted" style="font-size: 0.9em;">System Status: Monitoring</span>
+            </div>
+        </header>
+
+        <main class="card">
+            <div class="flex justify-between items-center mb-4">
+                <h1 style="font-size: 1.5rem; font-weight: 700; color: var(--fg); margin: 0;">Risk Inbox</h1>
+                <div class="flex gap-4">
+                    <input type="text" placeholder="Search cases..."
+                        style="padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 6px;">
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Case ID</th>
+                        <th>File Name</th>
+                        <th>Processed At</th>
+                        <th>Risk Count</th>
+                        <th>Top Risk</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for case in cases %}
+                    <tr onclick="window.location.href='/cases/{{ case.id }}'" style="cursor: pointer;">
+                        <td style="font-family: monospace; color: var(--muted);">#{{ case.id }}</td>
+                        <td style="font-weight: 500;">{{ case.file.split('/')[-1] }}</td>
+                        <td class="text-muted">{{ case.processed_at }}</td>
+                        <td>{{ case.risk_count }}</td>
+                        <td>
+                            {% if case.risk_count > 0 %}
+                            <span style="font-weight: 600; color: #b91c1c;">{{ case.top_risk }}</span>
+                            {% else %}
+                            <span class="text-muted">None</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span
+                                class="badge {% if case.risk_count > 0 %}badge-danger{% else %}badge-success{% endif %}">
+                                {% if case.risk_count > 0 %}Review Required{% else %}Compliant{% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </main>
+
+        <footer style="margin-top: 3rem; text-align: center; color: var(--muted); font-size: 0.8em;">
+            <p>CySEC Compliance Decision Support System v2.0</p>
+            <p>Confidential & Proprietary - Internal Use Only</p>
+        </footer>
+    </div>
+</body>
+
+</html>

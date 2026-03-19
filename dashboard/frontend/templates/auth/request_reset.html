@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forgot Password - Compliance Core</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f7fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 24px;
+            color: #2d3748;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #3B82F6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background-color: #2563EB;
+        }
+
+        .message {
+            margin-top: 16px;
+            font-size: 14px;
+            color: #48bb78;
+            display: none;
+        }
+
+        .error {
+            color: #e53e3e;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 20px;
+            color: #718096;
+            text-decoration: none;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>Reset Password</h1>
+        <p style="color: #718096; margin-bottom: 24px;">Enter your email to receive a reset link.</p>
+
+        <form id="resetForm">
+            <input type="email" id="email" placeholder="name@company.com" required>
+            <button type="submit" id="btn">Send Reset Link</button>
+        </form>
+
+        <div id="message" class="message"></div>
+        <a href="/login" class="back-link">Back to Login</a>
+    </div>
+
+    <script>
+        document.getElementById('resetForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn');
+            const msg = document.getElementById('message');
+            const email = document.getElementById('email').value;
+
+            btn.disabled = true;
+            btn.innerText = "Sending...";
+            msg.style.display = 'none';
+
+            try {
+                const response = await fetch('/auth/forgot-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+
+                // Always success message for security
+                msg.textContent = "If an account exists, a reset link has been sent.";
+                msg.style.display = 'block';
+                msg.className = 'message';
+            } catch (err) {
+                msg.textContent = "Error sending request.";
+                msg.className = 'message error';
+                msg.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Send Reset Link";
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -20,7 +20,8 @@ class RiskFlag(BaseModel):
     timestamp_end: float
     regulation_reference: Optional[str] = None
     explanation: str
-    source: Literal["Rules", "LLM"]
+    source: Literal["Rules", "LLM", "ML"]
+    metadata: Optional[dict] = Field(default_factory=dict, description="Optional metadata from layer processors")
 
 class AnalysisResult(BaseModel):
     flags: List[RiskFlag]

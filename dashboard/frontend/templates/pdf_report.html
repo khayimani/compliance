@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compliance Report</title>
+    <style>
+        @page {
+            margin: 2cm;
+            size: A4;
+        }
+
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            color: #333;
+            line-height: 1.5;
+            font-size: 11pt;
+        }
+
+        .header {
+            border-bottom: 2px solid var(--branding-color, #c62828);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .company-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--branding-color, #c62828);
+        }
+
+        .report-title {
+            text-align: right;
+            font-size: 18px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .meta-table {
+            width: 100%;
+            margin-bottom: 30px;
+            border-collapse: collapse;
+        }
+
+        .meta-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .meta-label {
+            width: 150px;
+            font-weight: bold;
+            color: #666;
+        }
+
+        .violation-box {
+            background-color: #fff5f5;
+            border: 1px solid #feb2b2;
+            padding: 15px;
+            margin-bottom: 20px;
+            page-break-inside: avoid;
+        }
+
+        .violation-title {
+            font-weight: bold;
+            color: #e53e3e;
+            font-size: 14px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #feb2b2;
+            padding-bottom: 4px;
+        }
+
+        .transcript-excerpt {
+            font-style: italic;
+            color: #444;
+            background-color: #fff;
+            padding: 8px;
+            border-radius: 4px;
+            margin: 8px 0;
+            border: 1px solid #eee;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 9pt;
+            color: #999;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 10pt;
+        }
+
+        .status-danger {
+            background-color: #e53e3e;
+            color: white;
+        }
+
+        .status-success {
+            background-color: #38a169;
+            color: white;
+        }
+    </style>
+</head>
+
+<body style="--branding-color: {{ branding.color }};">
+    <div class="header">
+        <div class="company-name">{{ branding.company }}</div>
+        <div class="report-title">Compliance Audit Report</div>
+    </div>
+
+    <table class="meta-table">
+        <tr>
+            <td class="meta-label">File Name:</td>
+            <td>{{ case.metadata.file }}</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Processed Date:</td>
+            <td>{{ case.metadata.processed_at }}</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Risk Status:</td>
+            <td>
+                {% if case.flags|length > 0 %}
+                <span class="status-badge status-danger">HIGH RISK DETECTED</span>
+                {% else %}
+                <span class="status-badge status-success">COMPLIANT</span>
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td class="meta-label">Total Violations:</td>
+            <td>{{ case.flags|length }}</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Engine Version:</td>
+            <td>{{ case.metadata.engine_version }}</td>
+        </tr>
+    </table>
+
+    <h2 style="font-size: 16px; border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 20px;">Detailed
+        Findings</h2>
+
+    {% for flag in case.flags %}
+    <div class="violation-box">
+        <div class="violation-title">
+            VIOLATION #{{ loop.index }}: {{ flag.category|upper }} ({{ (flag.confidence * 100)|round|int }}% Confidence)
+        </div>
+
+        <div style="font-size: 10pt; margin-bottom: 4px;"><strong>Timestamp:</strong> {{ flag.timestamp_start|round|int
+            }}s - {{ flag.timestamp_end|round|int }}s</div>
+
+        <div class="transcript-excerpt">
+            "{{ flag.transcript_excerpt }}"
+        </div>
+
+        <div style="margin-top: 8px;">
+            <strong>Analysis:</strong> {{ flag.explanation }}
+        </div>
+
+        <div style="margin-top: 8px; color: #666; font-size: 10pt;">
+            <strong>Ref:</strong> {{ flag.regulation_reference }}
+        </div>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 40px; color: #38a169;">
+        <h3>No Violations Detected</h3>
+        <p>This communication complies with all configured regulatory rules.</p>
+    </div>
+    {% endfor %}
+
+    <div class="footer">
+        Generated on {{ now }} • {{ organization }} • Confidential Compliance Record
+    </div>
+</body>
+
+</html>
